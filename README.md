@@ -34,12 +34,19 @@ The goal of this activity is to refactor the library management system in the `M
 
 By the end of this activity, you should have a clear understanding of how to apply SOLID principles to improve the design of a software system. The refactored library management system should demonstrate the benefits of these principles in creating a more robust, adaptable, and maintainable software architecture.
 
-## Project structure
+## Solution (simple): single-responsibility managers
 
-- [include/Data/Book.hpp](include/Data/Book.hpp) — `Book` entity (title, author)
-- [include/Data/Member.hpp](include/Data/Member.hpp) — `Member` entity (name, member ID)
-- [include/LibraryManager.hpp](include/LibraryManager.hpp) — manages books, members, and borrowing
-- [src/main.cpp](src/main.cpp) — demo program exercising the API
+This branch is a lighter-weight alternative to the `solution` branch. Instead of introducing repository/service interfaces and dependency injection, it just gives each concern its own concrete class — the most direct expression of SRP, without the extra architectural machinery:
+
+- [include/BookManager.hpp](include/BookManager.hpp) — owns the book catalog (add/remove/update/find).
+- [include/MemberManager.hpp](include/MemberManager.hpp) — owns member registration (register/remove/update/find).
+- [include/BorrowingManager.hpp](include/BorrowingManager.hpp) — owns lending state (borrow/return/view), independent of how books/members are stored.
+- [include/LibraryManager.hpp](include/LibraryManager.hpp) — a plain orchestrator that owns one instance of each manager and delegates every call to the one responsible. No interfaces, no injection — just three collaborators, each with a single reason to change.
+- [src/main.cpp](src/main.cpp) — demo program exercising the API; unchanged in shape from `main`, aside from using `GetBooks()` now that the collection isn't a public field.
+
+`Book` and `Member` ([include/Data/](include/Data/)) are unchanged.
+
+See the `solution` branch for a more formal SOLID refactor (repository/service interfaces + constructor injection, covering OCP/LSP/ISP/DIP as well).
 
 ## Build & run
 
@@ -65,7 +72,7 @@ On single-config generators (e.g. Ninja, Unix Makefiles) it's simply:
 Or compile directly:
 
 ```sh
-g++ -std=c++17 -Iinclude -Iinclude/Data src/main.cpp -o library_management
+g++ -std=c++17 -Iinclude src/main.cpp -o library_management
 ./library_management
 ```
 

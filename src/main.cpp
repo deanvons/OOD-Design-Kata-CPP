@@ -30,7 +30,7 @@ int main() {
     library.BorrowBook(member, book1);
 
     std::cout << "Books in library:\n";
-    PrintBooks(library.Books);
+    PrintBooks(library.GetBooks());
 
     std::cout << "\nBooks borrowed by " << member.getName() << ":\n";
     PrintBooks(library.ViewBorrowedBooks(member));
