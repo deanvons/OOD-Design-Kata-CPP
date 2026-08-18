@@ -1,6 +1,9 @@
 #include <iostream>
 
 #include "LibraryManager.hpp"
+#include "Repositories/InMemoryBookRepository.hpp"
+#include "Repositories/InMemoryMemberRepository.hpp"
+#include "Services/InMemoryBorrowingService.hpp"
 
 namespace {
 
@@ -17,7 +20,10 @@ void PrintBooks(const std::vector<Book>& books) {
 }  // namespace
 
 int main() {
-    LibraryManager library;
+    InMemoryBookRepository bookRepository;
+    InMemoryMemberRepository memberRepository;
+    InMemoryBorrowingService borrowingService;
+    LibraryManager library(bookRepository, memberRepository, borrowingService);
 
     Book book1("The Pragmatic Programmer", "Andrew Hunt");
     Book book2("Clean Code", "Robert C. Martin");
@@ -30,7 +36,7 @@ int main() {
     library.BorrowBook(member, book1);
 
     std::cout << "Books in library:\n";
-    PrintBooks(library.Books);
+    PrintBooks(library.GetBooks());
 
     std::cout << "\nBooks borrowed by " << member.getName() << ":\n";
     PrintBooks(library.ViewBorrowedBooks(member));

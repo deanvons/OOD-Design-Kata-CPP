@@ -34,12 +34,17 @@ The goal of this activity is to refactor the library management system in the `M
 
 By the end of this activity, you should have a clear understanding of how to apply SOLID principles to improve the design of a software system. The refactored library management system should demonstrate the benefits of these principles in creating a more robust, adaptable, and maintainable software architecture.
 
-## Project structure
+## Solution: SOLID refactor
 
-- [include/Data/Book.hpp](include/Data/Book.hpp) — `Book` entity (title, author)
-- [include/Data/Member.hpp](include/Data/Member.hpp) — `Member` entity (name, member ID)
-- [include/LibraryManager.hpp](include/LibraryManager.hpp) — manages books, members, and borrowing
-- [src/main.cpp](src/main.cpp) — demo program exercising the API
+This branch splits the original `LibraryManager` god class (public data members, all responsibilities in one type) into focused collaborators behind abstractions:
+
+- [include/Interfaces/IBookRepository.hpp](include/Interfaces/IBookRepository.hpp), [IMemberRepository.hpp](include/Interfaces/IMemberRepository.hpp), [IBorrowingService.hpp](include/Interfaces/IBorrowingService.hpp) — small, role-specific abstractions (**ISP**) that `LibraryManager` depends on instead of concrete storage (**DIP**).
+- [include/Repositories/InMemoryBookRepository.hpp](include/Repositories/InMemoryBookRepository.hpp), [InMemoryMemberRepository.hpp](include/Repositories/InMemoryMemberRepository.hpp) — own book/member CRUD respectively; each has exactly one reason to change (**SRP**).
+- [include/Services/InMemoryBorrowingService.hpp](include/Services/InMemoryBorrowingService.hpp) — owns the borrow/return/view logic and the borrowed-books map, decoupled from how books/members are stored (**SRP**).
+- [include/LibraryManager.hpp](include/LibraryManager.hpp) — a thin facade that wires the collaborators together via constructor injection and delegates every call. New storage backends (e.g. a database-backed repository) can be added by implementing the interfaces, with no changes to `LibraryManager` (**OCP**) and any conforming implementation can be substituted for another (**LSP**).
+- [src/main.cpp](src/main.cpp) — the composition root: constructs the concrete `InMemory*` implementations and injects them into `LibraryManager`.
+
+`Book` and `Member` ([include/Data/](include/Data/)) are unchanged — they were already simple, single-purpose data classes.
 
 ## Build & run
 
@@ -65,7 +70,7 @@ On single-config generators (e.g. Ninja, Unix Makefiles) it's simply:
 Or compile directly:
 
 ```sh
-g++ -std=c++17 -Iinclude -Iinclude/Data src/main.cpp -o library_management
+g++ -std=c++17 -Iinclude src/main.cpp -o library_management
 ./library_management
 ```
 
